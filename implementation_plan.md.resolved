@@ -1,0 +1,110 @@
+# Hindi to Hinglish ML Transliteration Model
+
+Build an ML model that takes Hindi (Devanagari) input sentences and outputs proper Hinglish (Roman script) transliteration, fine-tuned on the user's custom dataset.
+
+## Dataset Analysis
+
+- **File**: [hindi_hinglish_dataset_by_User.csv](file:///c:/Users/yadav/OneDrive/Desktop/projects/Hindi-to-Hinglish/try%20again%20for%20ml%20approach/hindi_hinglish_dataset_by_User.csv)
+- **Size**: ~9,393 sentence pairs, ~630 KB
+- **Format**: Two columns (no headers) — Hindi (Devanagari) → Hinglish (Roman)
+- **Content types**: Greetings, pronouns, verbs, social media terms, mixed-script text, complex sentences, idioms, weather, daily life
+- **Key observation**: Some rows contain mixed-script input (Hindi + Roman already), e.g., `"कल party hai, आ रहे हो?"` → `"Kal party hai, aa rahe ho?"`
+
+## Chosen ML Approach: Fine-tuned ByT5-Small
+
+> [!IMPORTANT]
+> **Why ByT5-Small over other approaches:**
+> 1. **ByT5 works at the byte/character level** — perfect for transliteration where character-level mapping is critical (Devanagari → Roman)
+> 2. **Pre-trained on multilingual data** — already understands Hindi characters, giving us a huge head start
+> 3. **Small model (~300M params)** — runs comfortably on CPU with 16GB RAM
+> 4. **Seq2seq architecture** — naturally suited for input→output text generation
+> 5. **No CUDA needed** — Hugging Face Transformers + PyTorch CPU works perfectly
+
+**Alternatives considered and rejected:**
+- **MarianMT**: Primarily for translation, not transliteration; tokenizer doesn't handle Devanagari well
+- **Custom LSTM/GRU**: Would need too much data (9K samples is small); no pre-trained knowledge
+- **Rule-based + ML hybrid**: Would miss the nuances in the user's specific Hinglish style
+
+## Proposed Changes
+
+### Python Virtual Environment & Dependencies
+
+#### [NEW] [setup_env.bat](file:///c:/Users/yadav/OneDrive/Desktop/projects/Hindi-to-Hinglish/try%20again%20for%20ml%20approach/setup_env.bat)
+- Creates Python venv in `./venv`
+- Installs all required packages:
+  - `torch` (CPU-only version to save space)
+  - `transformers` (Hugging Face)
+  - `datasets`
+  - `pandas`
+  - `sentencepiece`
+  - `accelerate`
+
+---
+
+### Data Preprocessing
+
+#### [NEW] [preprocess_data.py](file:///c:/Users/yadav/OneDrive/Desktop/projects/Hindi-to-Hinglish/try%20again%20for%20ml%20approach/preprocess_data.py)
+- Load CSV without headers, assign columns: `hindi`, `hinglish`
+- Clean data: strip whitespace, remove empty rows, handle mixed-script
+- Split into train (85%) / validation (10%) / test (5%)
+- Tokenize using ByT5 tokenizer (character-level, no special tokenizer needed)
+- Save preprocessed splits to disk
+
+---
+
+### Model Training
+
+#### [NEW] [train_model.py](file:///c:/Users/yadav/OneDrive/Desktop/projects/Hindi-to-Hinglish/try%20again%20for%20ml%20approach/train_model.py)
+- Load `google/byt5-small` pre-trained model
+- Configure training for CPU:
+  - Batch size: 8 (fits in 16GB RAM)
+  - Gradient accumulation steps: 4 (effective batch = 32)
+  - Learning rate: 3e-4 with warmup
+  - Epochs: 10-15 (with early stopping)
+  - FP32 (no mixed precision on CPU)
+  - Save best checkpoint based on validation loss
+- Use Hugging Face `Trainer` API for clean training loop
+- Log progress every 100 steps
+- Estimated training time: **4-12 hours** on i5-12500H
+
+---
+
+### Inference
+
+#### [NEW] [inference.py](file:///c:/Users/yadav/OneDrive/Desktop/projects/Hindi-to-Hinglish/try%20again%20for%20ml%20approach/inference.py)
+- Load the fine-tuned model and tokenizer
+- Accept Hindi input (single sentence or paragraph)
+- For paragraphs: split by sentences, transliterate each, join
+- Output the Hinglish version
+- Include both CLI and importable function interface
+
+---
+
+## Hardware Considerations
+
+| Resource | Requirement | Available |
+|----------|------------|-----------|
+| CPU | i5 or better | i5-12500H ✅ |
+| RAM | ~8-10 GB during training | 16 GB ✅ |
+| GPU | Not needed (CPU training) | RTX 3050 (no CUDA) ✅ |
+| Disk | ~2 GB for model + venv | Available ✅ |
+| Time | 4-12 hours estimated | 23 hours allowed ✅ |
+
+## Verification Plan
+
+### Automated Tests
+1. **Training completion test**: Run training on a small subset (100 rows) for 2 epochs to verify the pipeline works end-to-end:
+   ```
+   python train_model.py --test-run
+   ```
+2. **Inference sanity test**: After training, run inference on known test pairs from the dataset and check output:
+   ```
+   python inference.py --test
+   ```
+
+### Manual Verification
+1. After training completes, run `inference.py` interactively and test with these Hindi inputs:
+   - `"नमस्ते, कैसे हो?"` → should produce something close to `"Namaste, kaise ho?"`
+   - `"मैं बहुत खुश हूँ!"` → should produce something close to `"Main bahut khush hoon!"`
+   - `"कल party hai, आ रहे हो?"` → should handle mixed-script input
+2. User can run `python inference.py` and type any Hindi sentence to see the output quality
