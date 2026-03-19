@@ -1,5 +1,76 @@
-venv/
-model_output/
-processed_data/
+# ===========================
+# Python
+# ===========================
 __pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ===========================
+# Virtual Environments
+# ===========================
+venv/
+.venv/
+env/
+.env/
+ENV/
+
+# ===========================
+# Model Files (large binary files - use HuggingFace Hub instead)
+# ===========================
+# Trained model weights
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.h5
+
+# Model directories (anywhere in the project)
+hindi_hinglish_model/
+model_output/
+checkpoints/
+checkpoint-*/
+
+# ===========================
+# Processed / Intermediate Data
+# ===========================
+processed_data/
+mega_splits/
+training_progress.txt
+
+# ===========================
+# CSV / Dataset files
+# Large raw datasets should not be in git
+# ===========================
 *.csv
+
+# ===========================
+# Jupyter Notebook checkpoints
+# ===========================
+.ipynb_checkpoints/
+
+# ===========================
+# IDE / OS Files
+# ===========================
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===========================
+# Logs & Temp files
+# ===========================
+*.log
+*.tmp
+*.bak
+*.resolved
+runs/
+wandb/
+lightning_logs/
