@@ -227,7 +227,7 @@ def main():
     print("  Progress will be logged below:\n")
     
     # Train
-    train_result = trainer.train(resume_from_checkpoint=r"C:\Users\yadav\OneDrive\Desktop\projects\Hindi-to-Hinglish\try again for ml approach\model_output\checkpoint-800")
+    train_result = trainer.train(resume_from_checkpoint=r"C:\Users\yadav\OneDrive\Desktop\projects\Hindi-to-Hinglish\try again for ml approach\model_output\checkpoint-2200")
 
     
     # ── Save final model ─────────────────────────────────────────────────

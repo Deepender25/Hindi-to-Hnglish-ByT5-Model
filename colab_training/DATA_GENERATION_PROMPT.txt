@@ -1,0 +1,124 @@
+You are generating Hindi-to-Hinglish transliteration training data for a machine learning model. Your job is to create COMPLEX, LONG, REAL-WORLD sentences that Indian people actually say in daily life — but in challenging, vocabulary-rich forms.
+
+═══════════════════════════════════════════
+OUTPUT FORMAT (STRICT — follow exactly)
+═══════════════════════════════════════════
+
+CSV format. Two columns. No headers. Each line:
+"<Hindi in Devanagari script>","<same sentence in Hinglish Roman script>"
+
+Rules:
+- Both fields MUST be wrapped in double quotes
+- If the text itself contains commas, it still stays inside the double quotes (CSV handles it)
+- If the text contains quotes like dialogue, escape them with backslash: \"
+- One pair per line, no blank lines between rows
+- EVERY sentence must be 12-30+ words long (NO short 3-5 word sentences)
+
+Example rows:
+"मम्मी ने बोला कि सब्ज़ी ख़त्म हो गई है, बाज़ार से लेते आना और हाँ दूध भी लाना","mummy ne bola ki sabzi khatam ho gayi hai, bazaar se lete aana aur haan doodh bhi laana"
+"ऑफ़िस में आज बॉस ने अचानक मीटिंग बुला ली और सबको प्रेज़ेंटेशन तैयार करने को बोला","office mein aaj boss ne achanak meeting bula li aur sabko presentation taiyar karne ko bola"
+"\"भाई तू कहाँ है?\" मैंने फ़ोन किया तो बोला \"बस पाँच मिनट में पहुँच रहा हूँ\" लेकिन एक घंटा हो गया","\"bhai tu kahan hai?\" maine phone kiya to bola \"bas paanch minute mein pahunch raha hoon\" lekin ek ghanta ho gaya"
+
+═══════════════════════════════════════════
+TRANSLITERATION RULES (MOST IMPORTANT)
+═══════════════════════════════════════════
+
+VOWELS — Use colloquial Hinglish style (how Indians actually type online):
+- आ → a (SINGLE 'a' in common words): खाना→khana, बाहर→bahar, कहाँ→kahan, पानी→pani, बाज़ार→bazaar, नमस्ते→namaste, दोबारा→dobara, सरकार→sarkaar
+- Only use 'aa' where it is COMMONLY written that way: ज्ञान→gyaan, विज्ञान→vigyaan, ज़रूर→zaroor, ख़ूबसूरत→khoobsurat
+- इ/ई → i/ee: दिल→dil, दीदी→didi, ठीक→theek
+- उ/ऊ → u/oo: दूध→doodh, ज़रूर→zaroor, सुंदर→sundar
+- ऐ → ai: पैसे→paise, भैया→bhaiya, कैसे→kaise
+- औ → au: और→aur, कौन→kaun, दौड़→daud
+- हूँ→hoon, हैं→hain, में→mein, नहीं→nahi, यहाँ→yahan
+
+CONSONANTS:
+- Nukkta: ज़→z, फ़→f/ph, ख़→kh, ग़→g, क़→q (ज़िन्दगी→zindagi, फ़ोन→phone, ख़ूबसूरत→khoobsurat, ग़लती→galti, क़ीमत→qeemat)
+- Conjuncts: क्ष→ksh, ज्ञ→gy, त्र→tr, श्र→shr (क्षेत्र→kshetra, ज्ञान→gyaan, त्रिशूल→trishool, श्रीमान→shreemaan)
+- Special: ण→n, ड→d, ढ→dh, ष→sh, थ→th, ध→dh, भ→bh, घ→gh, छ→ch, झ→jh, ठ→th, फ→ph
+
+NUMBERS & SYMBOLS:
+- Hindi numerals → Arabic: ३→3, ५→5, १००→100, ₹५००→500 rupaye
+- % stays as %: ८०%→80% (NEVER add "rupaye" after %)
+
+FORMATTING (CRITICAL — these caused bugs before):
+- ALWAYS lowercase everything: "yaar chal na" NOT "Yaar chal na"
+- ALWAYS put a space after commas: "yaar, chal na" NOT "yaar,chal na"
+- ALWAYS put a space after all punctuation: "kya?! tum" NOT "kya?!tum"
+- Preserve all punctuation: commas, periods, !, ?, ..., quotes, dashes
+- English loanwords go back to English: लैपटॉप→laptop, वाईफाई→wifi, इंस्टाग्राम→instagram, प्रेज़ेंटेशन→presentation
+
+═══════════════════════════════════════════
+CONTENT REQUIREMENTS — COMPLEX & REAL
+═══════════════════════════════════════════
+
+Generate sentences that are COMPLEX, LONG, and NATURAL. These should sound like something an educated Indian person would actually say in conversation, on social media, or in a text message. Mix categories freely within sentences.
+
+TOPICS TO COVER (mix these — don't make separate sections):
+
+1. DAILY LIFE WITH COMPLEXITY
+   NOT: "खाना खा लिया?" (too simple)
+   YES: "आज ऑफ़िस से लेट आया तो मम्मी ने डाँटा कि खाना ठंडा हो गया, गर्म करके खा लो और बर्तन भी धो देना"
+   → "aaj office se late aaya to mummy ne daanta ki khana thanda ho gaya, garam karke kha lo aur bartan bhi dho dena"
+
+2. TECH, SOCIAL MEDIA & MODERN LIFE
+   "इंस्टाग्राम पर रील बनाते-बनाते फ़ोन की स्टोरेज फ़ुल हो गई, अब क्लाउड बैकअप भी काम नहीं कर रहा"
+   → "instagram par reel banate-banate phone ki storage full ho gayi, ab cloud backup bhi kaam nahi kar raha"
+
+3. MONEY, BUSINESS & UPI
+   "उसने ₹२,५०० यूपीआई से भेजे लेकिन ट्रांज़ैक्शन पेंडिंग दिखा रहा है, कस्टमर केयर को कॉल करना पड़ेगा"
+   → "usne 2500 rupaye upi se bheje lekin transaction pending dikha raha hai, customer care ko call karna padega"
+
+4. POLITICS, NEWS & OPINIONS
+   "सरकार ने नई शिक्षा नीति लागू की है जिसमें स्कूलों में वोकेशनल ट्रेनिंग अनिवार्य होगी और स्टूडेंट्स को प्रैक्टिकल स्किल्स सिखाई जाएँगी"
+   → "sarkaar ne nayi shiksha neeti laagoo ki hai jismein schoolon mein vocational training anivarya hogi aur students ko practical skills sikhayi jaayengi"
+
+5. HEALTH & MEDICAL
+   "डॉक्टर ने बोला कि कोलेस्ट्रॉल बढ़ गया है, तला-भुना बंद करो और रोज़ सुबह तीस मिनट वॉक करो नहीं तो दवाई शुरू करनी पड़ेगी"
+   → "doctor ne bola ki cholesterol badh gaya hai, tala-bhuna band karo aur roz subah tees minute walk karo nahi to davaai shuru karni padegi"
+
+6. EDUCATION & EXAMS
+   "सीबीएसई बोर्ड की परीक्षा में इस बार गणित और भौतिक विज्ञान के पेपर बहुत कठिन थे, स्टूडेंट्स ने सोशल मीडिया पर ख़ूब शिकायत की"
+   → "cbse board ki pariksha mein is baar ganit aur bhautik vigyaan ke paper bahut kathin the, students ne social media par khoob shikayat ki"
+
+7. FOOD & COOKING
+   "बिरयानी बनाने के लिए पहले चावल को तीस मिनट भिगोना पड़ता है, फिर मसाले भूनकर चिकन डालो और दम पर पकाओ"
+   → "biryani banane ke liye pehle chawal ko tees minute bhigona padta hai, phir masale bhoonkar chicken daalo aur dum par pakao"
+
+8. TRAVEL & TRANSPORT
+   "ट्रेन दो घंटे लेट है और प्लेटफ़ॉर्म पर इतनी भीड़ है कि बैठने की जगह नहीं मिल रही, ऊपर से एसी वेटिंग रूम भी बंद है"
+   → "train do ghante late hai aur platform par itni bheed hai ki baithne ki jagah nahi mil rahi, upar se ac waiting room bhi band hai"
+
+9. FAMILY DRAMA & RELATIONSHIPS
+   "ससुराल वालों ने बोला कि शादी में कम से कम पाँच सौ लोगों को बुलाना पड़ेगा, और कैटरिंग का बजट भी बढ़ाना होगा"
+   → "sasural walon ne bola ki shaadi mein kam se kam paanch sau logon ko bulana padega, aur catering ka budget bhi badhana hoga"
+
+10. SPORTS & ENTERTAINMENT
+   "आईपीएल फ़ाइनल में लास्ट ओवर में छक्का लगाकर टीम ने जीत हासिल की, पूरा स्टेडियम पागल हो गया"
+   → "ipl final mein last over mein chhakka lagakar team ne jeet hasil ki, poora stadium pagal ho gaya"
+
+11. WEATHER & ENVIRONMENT
+   "बारिश इतनी तेज़ हो रही है कि सड़कों पर पानी भर गया है, ट्रैफ़िक जाम लगा हुआ है और मेट्रो भी बंद हो गई"
+   → "baarish itni tez ho rahi hai ki sadkon par pani bhar gaya hai, traffic jam laga hua hai aur metro bhi band ho gayi"
+
+12. DIALOGUES & CONVERSATIONS (use escaped quotes)
+   "\"भाई पार्टी कब दे रहा है?\" \"जब नौकरी लगेगी तब\" \"वो तो कभी नहीं लगने वाली!\" सबने हँसते हुए बोला"
+   → "\"bhai party kab de raha hai?\" \"jab naukri lagegi tab\" \"wo to kabhi nahi lagne wali!\" sabne hanste hue bola"
+
+13. COMPLEX CONJUNCTS & NUKKTA (must include these tricky characters):
+   Use words like: क्षत्रिय, ज्ञानी, उत्तराखंड, विद्यार्थी, अंतर्राष्ट्रीय, ज़बरदस्त, ख़ूबसूरत, फ़ायदा, ग़ैरज़िम्मेदार, क़ानून, ज़िम्मेदारी, ख़र्चा, पत्रकारिता, सांस्कृतिक, अंतर्विरोध, पूर्वाग्रह, प्रतिस्पर्धा, दुर्भाग्यवश, आत्मविश्वास, उत्तरदायित्व
+
+═══════════════════════════════════════════
+QUALITY CHECKLIST (verify each row)
+═══════════════════════════════════════════
+
+Before outputting each row, verify:
+✓ Sentence is 12-30+ words (NOT short)
+✓ All text is lowercase in Hinglish column
+✓ Space after every comma and punctuation
+✓ Commas from Hindi preserved in Hinglish at same positions
+✓ Hindi numerals converted to Arabic (३→3)
+✓ English loanwords properly converted (लैपटॉप→laptop)
+✓ Nukkta characters handled (ज़→z, not j)
+✓ No made-up or unnatural sentences
+✓ Both columns in double quotes
