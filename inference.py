@@ -132,6 +132,77 @@ def transliterate_paragraph(text: str, model, tokenizer) -> str:
 
 # ─── Test Mode ───────────────────────────────────────────────────────────────
 
+def levenshtein_distance(s1, s2):
+    if len(s1) < len(s2):
+        return levenshtein_distance(s2, s1)
+    if len(s2) == 0:
+        return len(s1)
+    prev_row = range(len(s2) + 1)
+    for i, c1 in enumerate(s1):
+        curr_row = [i + 1]
+        for j, c2 in enumerate(s2):
+            insertions = prev_row[j + 1] + 1
+            deletions = curr_row[j] + 1
+            substitutions = prev_row[j] + (c1 != c2)
+            curr_row.append(min(insertions, deletions, substitutions))
+        prev_row = curr_row
+    return prev_row[-1]
+
+def character_error_rate(predicted, expected):
+    dist = levenshtein_distance(predicted.lower(), expected.lower())
+    return dist / max(len(expected), 1)
+
+def word_accuracy(predicted, expected):
+    expected_words = set(expected.lower().split())
+    predicted_words = set(predicted.lower().split())
+    if not expected_words:
+        return 1.0
+    return len(expected_words & predicted_words) / len(expected_words)
+
+def run_test_csv(model, tokenizer, csv_path):
+    """Run transliteration on a CSV file and report accuracy."""
+    import pandas as pd
+    
+    print(f"Loading test data from {csv_path}")
+    test_df = pd.read_csv(csv_path, header=None, names=['hindi', 'hinglish'], encoding='utf-8', engine='python', on_bad_lines='skip', dtype=str)
+    test_df = test_df.dropna()
+    test_cases = list(zip(test_df['hindi'], test_df['hinglish']))
+    
+    print('=' * 70)
+    print(f'  🔥 TESTING ON {len(test_cases)} PAIRS FROM CSV')
+    print('=' * 70)
+    
+    total_exact = 0
+    total_cer = 0
+    total_word_acc = 0
+    total_count = 0
+    
+    for i, (hindi, expected) in enumerate(test_cases):
+        predicted = transliterate(hindi, model, tokenizer)
+        exact = 1 if predicted.strip().lower() == expected.strip().lower() else 0
+        cer = character_error_rate(predicted, expected)
+        wacc = word_accuracy(predicted, expected)
+        
+        total_exact += exact
+        total_cer += cer
+        total_word_acc += wacc
+        total_count += 1
+        
+        # Print progress every 50 pairs
+        if (i + 1) % 50 == 0:
+            print(f"Processed {i + 1}/{len(test_cases)} pairs...")
+            
+    print('=' * 70)
+    print('  📊 MODEL ACCURACY REPORT (CSV DATA)')
+    print('=' * 70)
+    print(f'Total Pairs Tested: {total_count}')
+    if total_count > 0:
+        print(f'Exact Match:        {total_exact/total_count*100:.1f}%')
+        print(f'Average CER:        {total_cer/total_count*100:.1f}% (lower is better)')
+        print(f'Word Accuracy:      {total_word_acc/total_count*100:.1f}% (higher is better)')
+    print('=' * 70)
+
+
 def run_tests(model, tokenizer):
     """Run transliteration on known test cases."""
     test_cases = [
@@ -208,6 +279,7 @@ def main():
     parser.add_argument("--text", type=str, help="Hindi text to transliterate")
     parser.add_argument("--paragraph", type=str, help="Hindi paragraph to transliterate")
     parser.add_argument("--test", action="store_true", help="Run test cases")
+    parser.add_argument("--test-csv", type=str, help="Path to CSV file with Hindi,Hinglish pairs to evaluate")
     parser.add_argument("--model-dir", type=str, default=None,
                         help="Path to model directory (default: ./hindi_hinglish_model)")
     args = parser.parse_args()
@@ -221,6 +293,8 @@ def main():
     
     if args.test:
         run_tests(model, tokenizer)
+    elif args.test_csv:
+        run_test_csv(model, tokenizer, args.test_csv)
     elif args.text:
         result = transliterate(args.text, model, tokenizer)
         print(f"Hinglish: {result}")
